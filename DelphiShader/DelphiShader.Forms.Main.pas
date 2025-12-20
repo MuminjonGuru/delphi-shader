@@ -1,4 +1,4 @@
-unit DelphiShader.Forms.Main;
+﻿unit DelphiShader.Forms.Main;
 
 interface
 
@@ -56,6 +56,7 @@ type
       Item: TListItem; SubItem: Integer; State: TCustomDrawState;
       Stage: TCustomDrawStage; var DefaultDraw: Boolean);
     procedure Button1Click(Sender: TObject);
+    procedure btnCaptureClick(Sender: TObject);
     procedure ListView1DblClick(Sender: TObject);
     procedure pbDblClick(Sender: TObject);
   private
@@ -66,6 +67,7 @@ type
     procedure CreateAllThumbnails;
     procedure FilterShaderList;
     procedure Freeze;
+    function GetNextAvailableFilename(const BaseDir: string; const BaseName: string; const Extension: string): string;
   public
     DrawingBuffer   : TBitmap32;
     Shader          : TShader;
@@ -619,6 +621,74 @@ begin
 end;
 
 type TShaderPair=TPair<string, TShader>;
+
+function TfrmMain.GetNextAvailableFilename(const BaseDir: string; const BaseName: string; const Extension: string): string;
+var
+  i: Integer;
+begin
+  Result := TPath.Combine(BaseDir, BaseName + '.' + Extension);
+  if not TFile.Exists(Result) then
+    Exit;
+  
+  i := 1;
+  while True do
+  begin
+    Result := TPath.Combine(BaseDir, Format('%s（%d）.%s', [BaseName, i, Extension]));
+    if not TFile.Exists(Result) then
+      Break;
+    Inc(i);
+  end;
+end;
+
+procedure SaveToPNG(const Bitmap: TBitmap32; const FileName: string);
+var
+  PNG: TPngImage;
+  BMP: TBitmap;
+begin
+  BMP := TBitmap.Create;
+  PNG := TPngImage.Create;
+  try
+    BMP.Assign(Bitmap);
+    PNG.Assign(BMP);
+    PNG.SaveToFile(FileName);
+  finally
+    BMP.Free;
+    PNG.Free;
+  end;
+end;
+
+procedure TfrmMain.btnCaptureClick(Sender: TObject);
+var
+  SaveDialog: TSaveDialog;
+  FileName: string;
+begin
+  try
+    SaveDialog := TSaveDialog.Create(nil);
+    try
+      SaveDialog.Title := 'Save Capture';
+      SaveDialog.Filter := 'PNG Files (*.png)|*.png';
+      SaveDialog.InitialDir := TPath.GetHomePath + '\Desktop'; // Default to user's Desktop
+      SaveDialog.FileName := 'capture.png';
+      
+      if SaveDialog.Execute then
+      begin
+        FileName := GetNextAvailableFilename(
+          TPath.GetDirectoryName(SaveDialog.FileName),
+          'capture',
+          'png'
+        );
+        
+        SaveToPNG(DrawingBuffer, FileName);
+        ShowMessage(Format('Capture saved to: %s', [FileName]));
+      end;
+    finally
+      SaveDialog.Free;
+    end;
+  except
+    on E: Exception do
+      ShowMessage(Format('Error saving capture: %s', [E.Message]));
+  end;
+end;
 
 procedure TfrmMain.Button1Click(Sender: TObject);
 begin
