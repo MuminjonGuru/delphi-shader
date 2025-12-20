@@ -3,7 +3,7 @@ object frmMain: TfrmMain
   Top = 0
   BorderIcons = [biSystemMenu]
   Caption = 'Delphi Shader'
-  ClientHeight = 307
+  ClientHeight = 337
   ClientWidth = 677
   Color = clBtnFace
   Font.Charset = DEFAULT_CHARSET
@@ -19,7 +19,7 @@ object frmMain: TfrmMain
   TextHeight = 13
   object Splitter1: TSplitter
     Left = 161
-    Top = 0
+    Top = 30
     Width = 4
     Height = 288
     ResizeStyle = rsUpdate
@@ -27,11 +27,21 @@ object frmMain: TfrmMain
     ExplicitTop = 33
     ExplicitHeight = 414
   end
-  object pb: TPaintBox32
+  object pnlPerformance: TPanel
     Left = 165
     Top = 0
     Width = 512
-    Height = 288
+    Height = 30
+    Align = alTop
+    BevelOuter = bvLowered
+    Caption = 'Performance Monitor'
+    TabOrder = 2
+  end
+  object pb: TPaintBox32
+    Left = 165
+    Top = 30
+    Width = 512
+    Height = 258
     Align = alClient
     TabOrder = 0
     OnDblClick = pbDblClick
