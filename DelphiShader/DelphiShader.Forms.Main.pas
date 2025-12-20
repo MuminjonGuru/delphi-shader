@@ -10,7 +10,7 @@ uses
   Generics.Defaults,
   IoUtils, GraphUtil,
   WvN.DelphiShader.Shader,
-  System.Diagnostics, DateUtils,
+  DateUtils,
   Vcl.StdCtrls, Vcl.AppEvnts, Vcl.ComCtrls, Vcl.ImgList, uxTheme,
   System.ImageList;
 
@@ -35,6 +35,7 @@ type
     Edit1: TButtonedEdit;
     ProgressBar1: TProgressBar;
     Button1: TButton;
+    pnlPerformance: TPanel;
     procedure pbPaintBuffer(Sender: TObject);
     procedure Timer1Timer(Sender: TObject);
     procedure FormCreate(Sender: TObject);
@@ -59,6 +60,11 @@ type
     procedure ListView1DblClick(Sender: TObject);
     procedure pbDblClick(Sender: TObject);
   private
+    // Performance monitoring variables
+    FStopwatch: TStopwatch;
+    FFrameTimes: array[0..59] of Int64; // Sliding window for 60 frames
+    FFrameIndex: Integer;
+    // Methods
     procedure UpdateShader;
     procedure OnProgress(p, t: Integer);
     procedure OnProgressShowOnImage(p, t: Integer);
@@ -66,6 +72,10 @@ type
     procedure CreateAllThumbnails;
     procedure FilterShaderList;
     procedure Freeze;
+    function GetAverageFPS: Double;
+    function GetAverageFrameTime: Double; // in milliseconds
+    procedure UpdatePerformancePanel;
+
   public
     DrawingBuffer   : TBitmap32;
     Shader          : TShader;
@@ -89,6 +99,7 @@ type
 
 var
   frmMain: TfrmMain;
+
 
 implementation
 
@@ -122,16 +133,10 @@ begin
   DrawingBuffer.SetSize(512, 288);
   ListView1.Clear;
 
-  // Shader := ReliefTunnel;
-  {
-    thread := TThumbnailThread.Create(FileName, FFlames);
-    case sel of
-    0: MainForm.ListView1.Selected := MainForm.ListView1.Items[MainForm.ListView1.Items.Count - 1];
-    1: MainForm.ListView1.Selected := MainForm.ListView1.Items[0];
-    2: // do nothing
-    end;
-    thread.Resume;
-  }
+  // Initialize performance monitoring variables
+  FStopwatch := TStopwatch.Create;
+  FillChar(FFrameTimes, SizeOf(FFrameTimes), 0);
+  FFrameIndex := 0;
 
   Sleep(100);
   VisibleShaders := TList<TShader>.Create;
@@ -522,12 +527,11 @@ var
   fpsText: String;
   r,r2:TRect;
 begin
+  // Start timing the frame
+  FStopwatch.Reset;
+  FStopwatch.Start;
 
-//  pb.Buffer.Canvas.Brush.Style := bsClear;
-//  pb.Buffer.Canvas.Font.Size   := 16;
-//  pb.Buffer.Canvas.Font.Color  := clRed;
-
-
+  // Original rendering code
   if Shader = nil then
     exit;
 
@@ -544,21 +548,26 @@ begin
     r2.Bottom := round(pb.Height*(Progressbar1.Position/ProgressBar1.Max));
 
     pb.Buffer.Draw(r2,r,Shader.Image.Bitmap);
-
-//    Shader.Image.Bitmap.DrawTo(pb.Buffer,r2,r);
   end;
 
   pb.Buffer.HorzLineS( 0, round(pb.Height*(Progressbar1.Position/ProgressBar1.Max)) , pb.Width-1, setAlpha(clWhite32, 127));
 
-  fps := Shader.fps;
+  // Stop timing and update frame times
+  FStopwatch.Stop;
+  FFrameTimes[FFrameIndex] := FStopwatch.ElapsedTicks;
+  FFrameIndex := (FFrameIndex + 1) mod Length(FFrameTimes);
+
+  // Update performance panel
+  UpdatePerformancePanel;
+
+  // Update status bar
+  fps := GetAverageFPS;
   if fps > 10 then
     fpsText := IntToStr(Round(fps)) + ' FPS'
   else if fps > 1 then
     fpsText := FormatFloat('0.00', fps) + ' FPS'
   else
     fpsText := FormatFloat('0.000', fps) + ' FPS';
-
-  // pb.Buffer.Canvas.TextOut(10,10, fpsText )
   StatusBar1.Panels[1].Text := fpsText;
 end;
 
@@ -575,6 +584,62 @@ begin
     FillRect(Rect);
     TextOut(Rect.Left, Rect.Top, 'Panel ' + IntToStr(Panel.Index));
   end;
+end;
+
+function TfrmMain.GetAverageFPS: Double;
+var
+  TotalTime: Int64;
+  i: Integer;
+  Frequency: Int64;
+begin
+  Frequency := TStopwatch.Frequency;
+  TotalTime := 0;
+  for i := 0 to High(FFrameTimes) do
+    TotalTime := TotalTime + FFrameTimes[i];
+  if TotalTime = 0 then
+    Result := 0
+  else
+    Result := Frequency * (High(FFrameTimes) + 1) / TotalTime;
+end;
+
+function TfrmMain.GetAverageFrameTime: Double;
+var
+  TotalTime: Int64;
+  i: Integer;
+  Frequency: Int64;
+begin
+  Frequency := TStopwatch.Frequency;
+  TotalTime := 0;
+  for i := 0 to High(FFrameTimes) do
+    TotalTime := TotalTime + FFrameTimes[i];
+  if TotalTime = 0 then
+    Result := 0
+  else
+    Result := (TotalTime * 1000.0) / (Frequency * (High(FFrameTimes) + 1));
+end;
+
+procedure TfrmMain.UpdatePerformancePanel;
+var
+  ShaderName: string;
+  AvgFPS: Double;
+  AvgFrameTime: Double;
+  PanelText: string;
+begin
+  // Get shader name
+  if Assigned(Shader) then
+    ShaderName := Shader.ClassName
+  else
+    ShaderName := 'No Shader';
+
+  // Get performance metrics
+  AvgFPS := GetAverageFPS;
+  AvgFrameTime := GetAverageFrameTime;
+
+  // Format the panel text
+  PanelText := Format('Shader: %s | Avg FPS: %.1f | Frame Time: %.2f ms', [ShaderName, AvgFPS, AvgFrameTime]);
+
+  // Update the panel caption
+  pnlPerformance.Caption := PanelText;
 end;
 
 procedure TfrmMain.Timer1Timer(Sender: TObject);
@@ -663,48 +728,33 @@ begin
             procedure
             begin
               li := ListView1.Items.Add;
-//              li.Data := s.Value;
+              li.Caption := s.Key;
+              s.Value.SetSize(b.Width, b.Height);
+              s.Value.iGlobalTime := 200000;
+              s.Value.Time := s.Value.iGlobalTime;
             end);
 
-          with li do
-          begin
-            TThread.Synchronize(TThread.CurrentThread,
-              procedure
-              begin
-                Caption := s.Key;
-                s.Value.SetSize(b.Width, b.Height);
-                s.Value.iGlobalTime := 200000;
-                s.Value.Time := s.Value.iGlobalTime;
-              end);
+          s.Value.Render;
+          s.Value.Image.Bitmap.DrawTo(b);
 
-            s.Value.Render;
-            s.Value.Image.Bitmap.DrawTo(b);
-
-
-            TThread.Synchronize(TThread.CurrentThread,
-              procedure
-              var
-                bmp: TBitmap;
-              begin
-                bmp := TBitmap.Create;
-                bmp.SetSize(ThumbnailsLarge.Width, ThumbnailsLarge.Height);
-                b.DrawTo(bmp.Canvas.Handle, bmp.Canvas.ClipRect, b.ClipRect);
-                ThumbnailsLarge.Replace(s.Value.ThumbnailIndex, bmp, nil );
-                s.Value.Time := 0;
-                s.Value.iGlobalTime := 0;
-                // ThumbnailsLarge.Add(bmp, nil);
-                //ImageIndex := ListView1.Items.Count - 1;
-                FilterShaderList;
-                ProgressBar1.Position := ProgressBar1.Position + 1;
-                if Progressbar1.Position >= ProgressBar1.Max then
-                  Progressbar1.Hide;
-
-              end);
-          end;
           TThread.Synchronize(TThread.CurrentThread,
-            procedure begin
+            procedure
+            var
+              bmp: TBitmap;
+            begin
+              bmp := TBitmap.Create;
+              bmp.SetSize(ThumbnailsLarge.Width, ThumbnailsLarge.Height);
+              b.DrawTo(bmp.Canvas.Handle, bmp.Canvas.ClipRect, b.ClipRect);
+              ThumbnailsLarge.Replace(s.Value.ThumbnailIndex, bmp, nil );
+              s.Value.Time := 0;
+              s.Value.iGlobalTime := 0;
               FilterShaderList;
+              ProgressBar1.Position := ProgressBar1.Position + 1;
+              if Progressbar1.Position >= ProgressBar1.Max then
+                Progressbar1.Hide;
             end);
+
+          TThread.Synchronize(TThread.CurrentThread, FilterShaderList);
         end;
       finally
         b.Free;
