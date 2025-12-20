@@ -19,19 +19,67 @@ object frmMain: TfrmMain
   TextHeight = 13
   object Splitter1: TSplitter
     Left = 161
-    Top = 0
+    Top = 40
     Width = 4
-    Height = 288
+    Height = 248
     ResizeStyle = rsUpdate
     ExplicitLeft = 185
     ExplicitTop = 33
     ExplicitHeight = 414
   end
+  object pnlPerformance: TPanel
+    Left = 0
+    Top = 0
+    Width = 677
+    Height = 40
+    Align = alTop
+    BevelOuter = bvLowered
+    TabOrder = 2
+    object lblShaderName: TLabel
+      Left = 8
+      Top = 8
+      Width = 75
+      Height = 13
+      Caption = 'Shader Name'
+      Font.Charset = DEFAULT_CHARSET
+      Font.Color = clWindowText
+      Font.Height = -11
+      Font.Name = 'Tahoma'
+      Font.Style = [fsBold]
+      ParentFont = False
+    end
+    object lblFPS: TLabel
+      Left = 200
+      Top = 8
+      Width = 50
+      Height = 13
+      Caption = 'FPS: 0.00'
+      Font.Charset = DEFAULT_CHARSET
+      Font.Color = clWindowText
+      Font.Height = -11
+      Font.Name = 'Tahoma'
+      Font.Style = [fsBold]
+      ParentFont = False
+    end
+    object lblFrameTime: TLabel
+      Left = 350
+      Top = 8
+      Width = 117
+      Height = 13
+      Caption = 'Frame Time: 0.00 ms'
+      Font.Charset = DEFAULT_CHARSET
+      Font.Color = clWindowText
+      Font.Height = -11
+      Font.Name = 'Tahoma'
+      Font.Style = [fsBold]
+      ParentFont = False
+    end
+  end
   object pb: TPaintBox32
     Left = 165
-    Top = 0
+    Top = 40
     Width = 512
-    Height = 288
+    Height = 248
     Align = alClient
     TabOrder = 0
     OnDblClick = pbDblClick
@@ -39,16 +87,14 @@ object frmMain: TfrmMain
     OnMouseMove = pbMouseMove
     OnMouseUp = pbMouseUp
     OnPaintBuffer = pbPaintBuffer
-    ExplicitHeight = 512
   end
   object Panel2: TPanel
     Left = 0
-    Top = 0
+    Top = 40
     Width = 161
-    Height = 288
+    Height = 248
     Align = alLeft
     TabOrder = 1
-    ExplicitHeight = 512
     object Panel1: TPanel
       Left = 1
       Top = 1
@@ -62,12 +108,13 @@ object frmMain: TfrmMain
         AlignWithMargins = True
         Left = 7
         Top = 7
-        Width = 50
+        Width = 145
         Height = 13
         Align = alTop
         Caption = 'Framerate'
         Layout = tlCenter
         OnClick = RenderFiles
+        ExplicitWidth = 50
       end
       object scrQuality: TScrollBar
         Left = 4
@@ -86,7 +133,7 @@ object frmMain: TfrmMain
       Left = 1
       Top = 76
       Width = 159
-      Height = 169
+      Height = 129
       Align = alClient
       BorderStyle = bsNone
       Columns = <
@@ -117,7 +164,6 @@ object frmMain: TfrmMain
       OnData = ListView1Data
       OnDblClick = ListView1DblClick
       OnSelectItem = ListView1SelectItem
-      ExplicitHeight = 393
     end
     object Edit1: TButtonedEdit
       AlignWithMargins = True
@@ -132,7 +178,7 @@ object frmMain: TfrmMain
     end
     object ProgressBar1: TProgressBar
       Left = 1
-      Top = 270
+      Top = 230
       Width = 159
       Height = 17
       Hint = 'Progress of thumbnail rendering (background)'
@@ -141,18 +187,16 @@ object frmMain: TfrmMain
       Smooth = True
       ShowHint = True
       TabOrder = 3
-      ExplicitTop = 494
     end
     object Button1: TButton
       Left = 1
-      Top = 245
+      Top = 205
       Width = 159
       Height = 25
       Align = alBottom
       Caption = 'Save images'
       TabOrder = 4
       OnClick = Button1Click
-      ExplicitTop = 469
     end
   end
   object StatusBar1: TStatusBar
@@ -174,7 +218,6 @@ object frmMain: TfrmMain
       end>
     SizeGrip = False
     OnDrawPanel = StatusBar1DrawPanel
-    ExplicitTop = 512
   end
   object Timer1: TTimer
     Enabled = False

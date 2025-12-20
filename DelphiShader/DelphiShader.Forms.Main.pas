@@ -35,6 +35,11 @@ type
     Edit1: TButtonedEdit;
     ProgressBar1: TProgressBar;
     Button1: TButton;
+    // UI controls for performance display
+    pnlPerformance: TPanel;
+    lblShaderName: TLabel;
+    lblFPS: TLabel;
+    lblFrameTime: TLabel;
     procedure pbPaintBuffer(Sender: TObject);
     procedure Timer1Timer(Sender: TObject);
     procedure FormCreate(Sender: TObject);
@@ -59,6 +64,12 @@ type
     procedure ListView1DblClick(Sender: TObject);
     procedure pbDblClick(Sender: TObject);
   private
+    // Performance monitoring variables
+    FStopwatch: TStopwatch;
+    FFrameTimes: array[0..59] of Int64; // Last 60 frame times in microseconds
+    FFrameIndex: Integer; // Current index in FFrameTimes array
+    FTotalFrameTime: Int64; // Sum of frame times in current window
+    // Methods
     procedure UpdateShader;
     procedure OnProgress(p, t: Integer);
     procedure OnProgressShowOnImage(p, t: Integer);
@@ -66,6 +77,7 @@ type
     procedure CreateAllThumbnails;
     procedure FilterShaderList;
     procedure Freeze;
+    procedure UpdatePerformanceStats;
   public
     DrawingBuffer   : TBitmap32;
     Shader          : TShader;
@@ -109,11 +121,12 @@ begin
 end;
 
 procedure TfrmMain.FormCreate(Sender: TObject);
+var
+  i: Integer;
 begin
   // disable theme on statbusbar, so we can paint a custom one
   ThumbnailsLarge.Width  := THUMBNAIL_SIZE;
   ThumbnailsLarge.Height := THUMBNAIL_SIZE;
-
 
   SetWindowTheme(StatusBar1.Handle, '', '');
 
@@ -122,16 +135,12 @@ begin
   DrawingBuffer.SetSize(512, 288);
   ListView1.Clear;
 
-  // Shader := ReliefTunnel;
-  {
-    thread := TThumbnailThread.Create(FileName, FFlames);
-    case sel of
-    0: MainForm.ListView1.Selected := MainForm.ListView1.Items[MainForm.ListView1.Items.Count - 1];
-    1: MainForm.ListView1.Selected := MainForm.ListView1.Items[0];
-    2: // do nothing
-    end;
-    thread.Resume;
-  }
+  // Initialize performance monitoring variables
+  FStopwatch := TStopwatch.Create;
+  FFrameIndex := 0;
+  FTotalFrameTime := 0;
+  for i := 0 to High(FFrameTimes) do
+    FFrameTimes[i] := 0;
 
   Sleep(100);
   VisibleShaders := TList<TShader>.Create;
@@ -516,6 +525,38 @@ begin
   // end;
 end;
 
+procedure TfrmMain.UpdatePerformanceStats;
+var
+  CurrentFrameTime: Int64;
+  AverageFrameTime: Double;
+  AverageFPS: Double;
+begin
+  if Shader = nil then
+    exit;
+
+  // Get current frame time in microseconds
+  CurrentFrameTime := FStopwatch.ElapsedTicks * 1000000 div TStopwatch.Frequency;
+
+  // Update sliding window
+  FTotalFrameTime := FTotalFrameTime - FFrameTimes[FFrameIndex] + CurrentFrameTime;
+  FFrameTimes[FFrameIndex] := CurrentFrameTime;
+  FFrameIndex := (FFrameIndex + 1) mod (System.Length(FFrameTimes));
+
+  // Calculate average values
+  AverageFrameTime := FTotalFrameTime / System.Length(FFrameTimes) / 1000; // Convert to milliseconds
+  AverageFPS := 1000000 / (FTotalFrameTime / System.Length(FFrameTimes)); // Convert microseconds to FPS
+
+  // Update UI controls
+  if Assigned(lblShaderName) and Assigned(ListView1.Selected) then
+    lblShaderName.Caption := ListView1.Selected.Caption;
+  
+  if Assigned(lblFPS) then
+    lblFPS.Caption := Format('FPS: %.2f', [AverageFPS]);
+  
+  if Assigned(lblFrameTime) then
+    lblFrameTime.Caption := Format('Frame Time: %.2f ms', [AverageFrameTime]);
+end;
+
 procedure TfrmMain.pbPaintBuffer(Sender: TObject);
 var
   fps    : Double;
@@ -590,6 +631,10 @@ begin
   if Shader = nil then
     exit;
 
+  // Start timing
+  FStopwatch.Reset;
+  FStopwatch.Start;
+
   MaxResolution := min(min(MAX_MAX_RESOLUTION, pb.Width), pb.Height);
 
   if Shader.fps < scrQuality.Position - 5 then
@@ -609,6 +654,10 @@ begin
   Shader.Image.Bitmap.DrawTo(DrawingBuffer);
 
   ListView1.Selected.Update;
+
+  // Stop timing and update performance stats
+  FStopwatch.Stop;
+  UpdatePerformanceStats;
 
   pb.Repaint;
 end;
