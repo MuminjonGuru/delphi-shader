@@ -7,7 +7,6 @@ uses
   {$ENDIF }
   Vcl.Themes,
   Vcl.Styles,
-  GR32_Blend in '..\..\..\lib\GFX\Graphics32\Source\GR32_Blend.pas',
   WvN.DelphiShader.FX._Empty in '..\WvN.DelphiShader.FX._Empty.pas',
   WvN.DelphiShader.Shader in '..\WvN.DelphiShader.Shader.pas',
   DelphiShader.Forms.Main in 'DelphiShader.Forms.Main.pas' {frmMain},
@@ -157,7 +156,8 @@ uses
   WvN.DelphiShader.FX.GLSLTest in '..\WvN.DelphiShader.FX.GLSLTest.pas',
   WvN.DelphiShader.FX.VoronoiDistances in '..\WvN.DelphiShader.FX.VoronoiDistances.pas',
   WvN.DelphiShader.FX.ImageAudrey in '..\WvN.DelphiShader.FX.ImageAudrey.pas',
-  WvN.DelphiShader.FX.SplatteredSphere in '..\WvN.DelphiShader.FX.SplatteredSphere.pas';
+  WvN.DelphiShader.FX.SplatteredSphere in '..\WvN.DelphiShader.FX.SplatteredSphere.pas',
+  GR32_Blend in 'F:\WorkSpace\DComps\graphics32\Source\GR32_Blend.pas';
 
 {$R *.res}
 
