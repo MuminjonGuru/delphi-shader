@@ -23,18 +23,21 @@ type
     pb: TPaintBox32;
     Timer1: TTimer;
     ApplicationEvents1: TApplicationEvents;
-    Panel2: TPanel;
     ThumbnailsLarge: TImageList;
     ThumbnailsSmall: TImageList;
-    Splitter1: TSplitter;
     StatusBar1: TStatusBar;
-    Panel1: TPanel;
     Label1: TLabel;
     scrQuality: TScrollBar;
     ListView1: TListView;
     Edit1: TButtonedEdit;
     ProgressBar1: TProgressBar;
     Button1: TButton;
+    TopPanel: TPanel;
+    BottomPanel: TPanel;
+    LeftPanel: TPanel;
+    Splitter2: TSplitter;
+    ThumbnailPanel: TPanel;
+    ThumbnailImage: TPaintBox32;
     procedure pbPaintBuffer(Sender: TObject);
     procedure Timer1Timer(Sender: TObject);
     procedure FormCreate(Sender: TObject);
@@ -58,6 +61,7 @@ type
     procedure Button1Click(Sender: TObject);
     procedure ListView1DblClick(Sender: TObject);
     procedure pbDblClick(Sender: TObject);
+    procedure ThumbnailImagePaintBuffer(Sender: TObject);
   private
     procedure UpdateShader;
     procedure OnProgress(p, t: Integer);
@@ -419,7 +423,8 @@ begin
   q := 24;
   UpdateShader;
   Timer1.Enabled := True;
-
+  // 切换Shader时更新缩略图
+  ThumbnailImage.Repaint;
 end;
 
 var
@@ -462,6 +467,18 @@ end;
 procedure TfrmMain.pbDblClick(Sender: TObject);
 begin
   Freeze
+end;
+
+procedure TfrmMain.ThumbnailImagePaintBuffer(Sender: TObject);
+begin
+  if Shader = nil then
+    exit;
+
+  // 绘制当前Shader的缩略图
+  if Assigned(Shader.Image) then
+  begin
+    Shader.Image.Bitmap.DrawTo(ThumbnailImage.Buffer, ThumbnailImage.ClientRect);
+  end;
 end;
 
 procedure TfrmMain.pbMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
@@ -611,6 +628,8 @@ begin
   ListView1.Selected.Update;
 
   pb.Repaint;
+  // 同时更新缩略图
+  ThumbnailImage.Repaint;
 end;
 
 procedure TfrmMain.Edit1Change(Sender: TObject);
