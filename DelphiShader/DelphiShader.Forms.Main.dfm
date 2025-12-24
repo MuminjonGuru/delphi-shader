@@ -39,7 +39,6 @@ object frmMain: TfrmMain
     OnMouseMove = pbMouseMove
     OnMouseUp = pbMouseUp
     OnPaintBuffer = pbPaintBuffer
-    ExplicitHeight = 512
   end
   object Panel2: TPanel
     Left = 0
@@ -48,7 +47,6 @@ object frmMain: TfrmMain
     Height = 288
     Align = alLeft
     TabOrder = 1
-    ExplicitHeight = 512
     object Panel1: TPanel
       Left = 1
       Top = 1
@@ -62,12 +60,13 @@ object frmMain: TfrmMain
         AlignWithMargins = True
         Left = 7
         Top = 7
-        Width = 50
+        Width = 145
         Height = 13
         Align = alTop
         Caption = 'Framerate'
         Layout = tlCenter
         OnClick = RenderFiles
+        ExplicitWidth = 50
       end
       object scrQuality: TScrollBar
         Left = 4
@@ -86,7 +85,7 @@ object frmMain: TfrmMain
       Left = 1
       Top = 76
       Width = 159
-      Height = 169
+      Height = 144
       Align = alClient
       BorderStyle = bsNone
       Columns = <
@@ -117,7 +116,6 @@ object frmMain: TfrmMain
       OnData = ListView1Data
       OnDblClick = ListView1DblClick
       OnSelectItem = ListView1SelectItem
-      ExplicitHeight = 393
     end
     object Edit1: TButtonedEdit
       AlignWithMargins = True
@@ -141,7 +139,6 @@ object frmMain: TfrmMain
       Smooth = True
       ShowHint = True
       TabOrder = 3
-      ExplicitTop = 494
     end
     object Button1: TButton
       Left = 1
@@ -152,7 +149,16 @@ object frmMain: TfrmMain
       Caption = 'Save images'
       TabOrder = 4
       OnClick = Button1Click
-      ExplicitTop = 469
+    end
+    object Button2: TButton
+      Left = 1
+      Top = 220
+      Width = 159
+      Height = 25
+      Align = alBottom
+      Caption = 'Open log'
+      TabOrder = 5
+      OnClick = Button2Click
     end
   end
   object StatusBar1: TStatusBar
@@ -174,7 +180,6 @@ object frmMain: TfrmMain
       end>
     SizeGrip = False
     OnDrawPanel = StatusBar1DrawPanel
-    ExplicitTop = 512
   end
   object Timer1: TTimer
     Enabled = False
