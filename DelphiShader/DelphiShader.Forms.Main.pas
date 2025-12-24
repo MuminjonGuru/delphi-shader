@@ -12,7 +12,8 @@ uses
   WvN.DelphiShader.Shader,
   System.Diagnostics, DateUtils,
   Vcl.StdCtrls, Vcl.AppEvnts, Vcl.ComCtrls, Vcl.ImgList, uxTheme,
-  System.ImageList;
+  System.ImageList,
+  WvN.DelphiShader.Log, Winapi.ShellAPI;
 
 const
   THUMBNAIL_SIZE = 24;
@@ -35,6 +36,7 @@ type
     Edit1: TButtonedEdit;
     ProgressBar1: TProgressBar;
     Button1: TButton;
+    Button2: TButton;
     procedure pbPaintBuffer(Sender: TObject);
     procedure Timer1Timer(Sender: TObject);
     procedure FormCreate(Sender: TObject);
@@ -58,6 +60,7 @@ type
     procedure Button1Click(Sender: TObject);
     procedure ListView1DblClick(Sender: TObject);
     procedure pbDblClick(Sender: TObject);
+    procedure Button2Click(Sender: TObject);
   private
     procedure UpdateShader;
     procedure OnProgress(p, t: Integer);
@@ -98,6 +101,7 @@ uses Math, DelphiShader.Forms.Progress;
 
 procedure TfrmMain.ApplicationEvents1Exception(Sender: TObject; E: Exception);
 begin
+  LogError(Format('exception: %s', [E.Message]));
   // Timer1.Enabled := False;
   // Timer3.Enabled := False;
   StatusBar1.SimpleText := E.Message;
@@ -110,18 +114,16 @@ end;
 
 procedure TfrmMain.FormCreate(Sender: TObject);
 begin
+  LogInfo('app start.');
   // disable theme on statbusbar, so we can paint a custom one
   ThumbnailsLarge.Width  := THUMBNAIL_SIZE;
   ThumbnailsLarge.Height := THUMBNAIL_SIZE;
 
-
   SetWindowTheme(StatusBar1.Handle, '', '');
-
   DrawingBuffer                    := TBitmap32.Create;
   DrawingBuffer.ResamplerClassName := 'TLinearResampler';
   DrawingBuffer.SetSize(512, 288);
   ListView1.Clear;
-
   // Shader := ReliefTunnel;
   {
     thread := TThumbnailThread.Create(FileName, FFlames);
@@ -132,15 +134,14 @@ begin
     end;
     thread.Resume;
   }
-
   Sleep(100);
   VisibleShaders := TList<TShader>.Create;
   CreateAllThumbnails;
-
 end;
 
 procedure TfrmMain.FormDestroy(Sender: TObject);
 begin
+  LogInfo('app quit.');
   // Shader.Free;
   DrawingBuffer.Free;
   ThumbnailShaders.Free;
@@ -386,8 +387,8 @@ procedure TfrmMain.ListView1Click(Sender: TObject);
 begin
   if ListView1.ItemIndex < 0 then
     exit;
-
   Shaders.TryGetValue(ListView1.Selected.Caption, Shader);
+  LogInfo(Format('shader switch: %s', [ListView1.Selected.Caption]));
   q := 24;
   UpdateShader;
 end;
@@ -414,12 +415,11 @@ procedure TfrmMain.ListView1SelectItem(Sender: TObject; Item: TListItem; Selecte
 begin
   if Item = nil then exit;
   if not Selected then exit;
-
   Shaders.TryGetValue(Item.Caption, Shader);
+  LogInfo(Format('shader switch: %s', [Item.Caption]));
   q := 24;
   UpdateShader;
   Timer1.Enabled := True;
-
 end;
 
 var
@@ -624,6 +624,16 @@ procedure TfrmMain.Button1Click(Sender: TObject);
 begin
   RenderFiles(self);
 end;
+procedure TfrmMain.Button2Click(Sender: TObject);
+var
+  LogPath: string;
+begin
+  LogPath := GetLogFilePath(Now);
+  if TFile.Exists(LogPath) then
+    ShellExecute(0, 'open', PChar(LogPath), nil, nil, SW_SHOWNORMAL)
+  else
+    ShowMessage('Log file not found.');
+end;
 
 procedure TfrmMain.CreateAllThumbnails;
 var
@@ -669,13 +679,13 @@ begin
           with li do
           begin
             TThread.Synchronize(TThread.CurrentThread,
-              procedure
-              begin
-                Caption := s.Key;
-                s.Value.SetSize(b.Width, b.Height);
-                s.Value.iGlobalTime := 200000;
-                s.Value.Time := s.Value.iGlobalTime;
-              end);
+            procedure
+            begin
+              Caption := s.Key;
+              s.Value.SetSize(b.Width, b.Height);
+              s.Value.iGlobalTime := 200000;
+              s.Value.Time := s.Value.iGlobalTime;
+            end);
 
             s.Value.Render;
             s.Value.Image.Bitmap.DrawTo(b);
@@ -698,7 +708,6 @@ begin
                 ProgressBar1.Position := ProgressBar1.Position + 1;
                 if Progressbar1.Position >= ProgressBar1.Max then
                   Progressbar1.Hide;
-
               end);
           end;
           TThread.Synchronize(TThread.CurrentThread,
