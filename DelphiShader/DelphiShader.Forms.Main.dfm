@@ -154,6 +154,17 @@ object frmMain: TfrmMain
       OnClick = Button1Click
       ExplicitTop = 469
     end
+    object btnOpenLog: TButton
+      Left = 1
+      Top = 220
+      Width = 159
+      Height = 25
+      Align = alBottom
+      Caption = 'Open log'
+      TabOrder = 5
+      OnClick = btnOpenLogClick
+      ExplicitTop = 444
+    end
   end
   object StatusBar1: TStatusBar
     Left = 0
