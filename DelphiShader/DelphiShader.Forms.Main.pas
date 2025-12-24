@@ -23,7 +23,6 @@ type
     pb: TPaintBox32;
     Timer1: TTimer;
     ApplicationEvents1: TApplicationEvents;
-    Panel2: TPanel;
     ThumbnailsLarge: TImageList;
     ThumbnailsSmall: TImageList;
     Splitter1: TSplitter;
@@ -35,6 +34,10 @@ type
     Edit1: TButtonedEdit;
     ProgressBar1: TProgressBar;
     Button1: TButton;
+    PanelTop: TPanel;
+    PanelLeft: TPanel;
+    PanelBottom: TPanel;
+    Image1: TImage;
     procedure pbPaintBuffer(Sender: TObject);
     procedure Timer1Timer(Sender: TObject);
     procedure FormCreate(Sender: TObject);
@@ -66,6 +69,7 @@ type
     procedure CreateAllThumbnails;
     procedure FilterShaderList;
     procedure Freeze;
+    procedure UpdateThumbnail;
   public
     DrawingBuffer   : TBitmap32;
     Shader          : TShader;
@@ -390,6 +394,7 @@ begin
   Shaders.TryGetValue(ListView1.Selected.Caption, Shader);
   q := 24;
   UpdateShader;
+  UpdateThumbnail;
 end;
 
 procedure TfrmMain.ListView1Data(Sender: TObject; Item: TListItem);
@@ -418,6 +423,7 @@ begin
   Shaders.TryGetValue(Item.Caption, Shader);
   q := 24;
   UpdateShader;
+  UpdateThumbnail;
   Timer1.Enabled := True;
 
 end;
@@ -498,6 +504,23 @@ begin
 end;
 
 // var LastChange:TDateTime;
+procedure TfrmMain.UpdateThumbnail;
+var
+  bmp: TBitmap;
+begin
+  if Shader = nil then
+    exit;
+
+  bmp := TBitmap.Create;
+  try
+    bmp.SetSize(Image1.Width, Image1.Height);
+    Shader.Image.Bitmap.DrawTo(bmp.Canvas.Handle, bmp.Canvas.ClipRect, Shader.Image.Bitmap.ClipRect);
+    Image1.Picture.Bitmap := bmp;
+  finally
+    bmp.Free;
+  end;
+end;
+
 procedure TfrmMain.UpdateShader;
 var Ratio:Double;
 begin
@@ -514,6 +537,7 @@ begin
   Shader.SetSize(DrawingBuffer.Width, DrawingBuffer.Height);
   // LastChange := now;
   // end;
+  UpdateThumbnail;
 end;
 
 procedure TfrmMain.pbPaintBuffer(Sender: TObject);
@@ -608,6 +632,7 @@ begin
   Shader.Render;
   Shader.Image.Bitmap.DrawTo(DrawingBuffer);
 
+  UpdateThumbnail;
   ListView1.Selected.Update;
 
   pb.Repaint;

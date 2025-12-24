@@ -17,44 +17,21 @@ object frmMain: TfrmMain
   OnDestroy = FormDestroy
   PixelsPerInch = 96
   TextHeight = 13
-  object Splitter1: TSplitter
-    Left = 161
-    Top = 0
-    Width = 4
-    Height = 288
-    ResizeStyle = rsUpdate
-    ExplicitLeft = 185
-    ExplicitTop = 33
-    ExplicitHeight = 414
-  end
-  object pb: TPaintBox32
-    Left = 165
-    Top = 0
-    Width = 512
-    Height = 288
-    Align = alClient
-    TabOrder = 0
-    OnDblClick = pbDblClick
-    OnMouseDown = pbMouseDown
-    OnMouseMove = pbMouseMove
-    OnMouseUp = pbMouseUp
-    OnPaintBuffer = pbPaintBuffer
-    ExplicitHeight = 512
-  end
-  object Panel2: TPanel
+  object PanelTop: TPanel
     Left = 0
     Top = 0
-    Width = 161
-    Height = 288
-    Align = alLeft
-    TabOrder = 1
-    ExplicitHeight = 512
+    Width = 677
+    Height = 50
+    Align = alTop
+    TabOrder = 0
+    ExplicitWidth = 677
+    ExplicitHeight = 50
     object Panel1: TPanel
       Left = 1
       Top = 1
       Width = 159
       Height = 48
-      Align = alTop
+      Align = alLeft
       BevelOuter = bvNone
       BorderWidth = 4
       TabOrder = 0
@@ -82,11 +59,98 @@ object frmMain: TfrmMain
         OnChange = scrQualityChange
       end
     end
+    object Edit1: TButtonedEdit
+      AlignWithMargins = True
+      Left = 164
+      Top = 4
+      Width = 300
+      Height = 21
+      Align = alLeft
+      TabOrder = 1
+      TextHint = 'All'
+      OnChange = Edit1Change
+    end
+    object ProgressBar1: TProgressBar
+      Left = 468
+      Top = 4
+      Width = 150
+      Height = 17
+      Hint = 'Progress of thumbnail rendering (background)'
+      Align = alLeft
+      ParentShowHint = False
+      Smooth = True
+      ShowHint = True
+      TabOrder = 2
+      ExplicitTop = 494
+    end
+    object Button1: TButton
+      Left = 622
+      Top = 4
+      Width = 100
+      Height = 25
+      Align = alRight
+      Caption = 'Save images'
+      TabOrder = 3
+      OnClick = Button1Click
+      ExplicitTop = 469
+    end
+  end
+  object PanelLeft: TPanel
+    Left = 0
+    Top = 50
+    Width = 161
+    Height = 238
+    Align = alLeft
+    TabOrder = 1
+    ExplicitHeight = 238
+    object Image1: TImage
+      Left = 10
+      Top = 10
+      Width = 140
+      Height = 140
+      Align = alClient
+      Center = True
+      Stretch = True
+    end
+  end
+  object Splitter1: TSplitter
+    Left = 161
+    Top = 50
+    Width = 4
+    Height = 238
+    ResizeStyle = rsUpdate
+    ExplicitLeft = 185
+    ExplicitTop = 33
+    ExplicitHeight = 414
+  end
+  object pb: TPaintBox32
+    Left = 165
+    Top = 50
+    Width = 512
+    Height = 238
+    Align = alClient
+    TabOrder = 2
+    OnDblClick = pbDblClick
+    OnMouseDown = pbMouseDown
+    OnMouseMove = pbMouseMove
+    OnMouseUp = pbMouseUp
+    OnPaintBuffer = pbPaintBuffer
+    ExplicitHeight = 512
+  end
+  object PanelBottom: TPanel
+    Left = 0
+    Top = 288
+    Width = 677
+    Height = 100
+    Align = alBottom
+    TabOrder = 3
+    ExplicitWidth = 677
+    ExplicitHeight = 100
     object ListView1: TListView
       Left = 1
-      Top = 76
-      Width = 159
-      Height = 169
+      Top = 1
+      Width = 675
+      Height = 98
       Align = alClient
       BorderStyle = bsNone
       Columns = <
@@ -111,7 +175,7 @@ object frmMain: TfrmMain
       ParentDoubleBuffered = False
       ShowColumnHeaders = False
       SmallImages = ThumbnailsLarge
-      TabOrder = 1
+      TabOrder = 0
       ViewStyle = vsReport
       OnClick = ListView1Click
       OnData = ListView1Data
@@ -119,45 +183,10 @@ object frmMain: TfrmMain
       OnSelectItem = ListView1SelectItem
       ExplicitHeight = 393
     end
-    object Edit1: TButtonedEdit
-      AlignWithMargins = True
-      Left = 4
-      Top = 52
-      Width = 153
-      Height = 21
-      Align = alTop
-      TabOrder = 2
-      TextHint = 'All'
-      OnChange = Edit1Change
-    end
-    object ProgressBar1: TProgressBar
-      Left = 1
-      Top = 270
-      Width = 159
-      Height = 17
-      Hint = 'Progress of thumbnail rendering (background)'
-      Align = alBottom
-      ParentShowHint = False
-      Smooth = True
-      ShowHint = True
-      TabOrder = 3
-      ExplicitTop = 494
-    end
-    object Button1: TButton
-      Left = 1
-      Top = 245
-      Width = 159
-      Height = 25
-      Align = alBottom
-      Caption = 'Save images'
-      TabOrder = 4
-      OnClick = Button1Click
-      ExplicitTop = 469
-    end
   end
   object StatusBar1: TStatusBar
     Left = 0
-    Top = 288
+    Top = 388
     Width = 677
     Height = 19
     Panels = <
