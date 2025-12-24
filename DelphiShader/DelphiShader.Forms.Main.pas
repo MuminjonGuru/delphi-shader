@@ -12,7 +12,9 @@ uses
   WvN.DelphiShader.Shader,
   System.Diagnostics, DateUtils,
   Vcl.StdCtrls, Vcl.AppEvnts, Vcl.ComCtrls, Vcl.ImgList, uxTheme,
-  System.ImageList;
+  System.ImageList,
+  DelphiShader.Log,
+  ShellAPI;
 
 const
   THUMBNAIL_SIZE = 24;
@@ -35,6 +37,7 @@ type
     Edit1: TButtonedEdit;
     ProgressBar1: TProgressBar;
     Button1: TButton;
+    btnOpenLog: TButton;
     procedure pbPaintBuffer(Sender: TObject);
     procedure Timer1Timer(Sender: TObject);
     procedure FormCreate(Sender: TObject);
@@ -58,6 +61,7 @@ type
     procedure Button1Click(Sender: TObject);
     procedure ListView1DblClick(Sender: TObject);
     procedure pbDblClick(Sender: TObject);
+    procedure btnOpenLogClick(Sender: TObject);
   private
     procedure UpdateShader;
     procedure OnProgress(p, t: Integer);
@@ -101,6 +105,9 @@ begin
   // Timer1.Enabled := False;
   // Timer3.Enabled := False;
   StatusBar1.SimpleText := E.Message;
+
+  // 记录异常信息
+  Logger.Log(llError, Format('exception: %s', [E.Message]));
 end;
 
 procedure TfrmMain.FormCloseQuery(Sender: TObject; var CanClose: Boolean);
@@ -114,6 +121,8 @@ begin
   ThumbnailsLarge.Width  := THUMBNAIL_SIZE;
   ThumbnailsLarge.Height := THUMBNAIL_SIZE;
 
+  // 记录程序启动
+  Logger.Log(llInfo, 'app start.');
 
   SetWindowTheme(StatusBar1.Handle, '', '');
 
@@ -141,6 +150,9 @@ end;
 
 procedure TfrmMain.FormDestroy(Sender: TObject);
 begin
+  // 记录程序退出
+  Logger.Log(llInfo, 'app quit.');
+
   // Shader.Free;
   DrawingBuffer.Free;
   ThumbnailShaders.Free;
@@ -420,6 +432,9 @@ begin
   UpdateShader;
   Timer1.Enabled := True;
 
+  // 记录Shader切换
+  Logger.Log(llInfo, Format('shader switched to: %s', [Item.Caption]));
+
 end;
 
 var
@@ -623,6 +638,20 @@ type TShaderPair=TPair<string, TShader>;
 procedure TfrmMain.Button1Click(Sender: TObject);
 begin
   RenderFiles(self);
+end;
+
+procedure TfrmMain.btnOpenLogClick(Sender: TObject);
+var
+  LogFileName: string;
+begin
+  // 获取当天日志文件路径
+  LogFileName := Format('%s\log\%s.log', [ExtractFilePath(ParamStr(0)), FormatDateTime('yyyy_mm_dd', Now)]);
+
+  // 使用默认编辑器打开日志文件
+  if FileExists(LogFileName) then
+    ShellExecute(Handle, 'open', PChar(LogFileName), nil, nil, SW_SHOWNORMAL)
+  else
+    ShowMessage('日志文件不存在！');
 end;
 
 procedure TfrmMain.CreateAllThumbnails;
